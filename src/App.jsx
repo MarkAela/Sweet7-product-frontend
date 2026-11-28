@@ -1,45 +1,56 @@
 
-import { ThemeProvider, CssBaseline } from "@mui/material";
 import { Routes, Route } from "react-router-dom";
 
-import theme from "./theme/theme.js";
-import MainLayout from "./layouts/MainLayout.jsx";
+import MainLayout from "./layouts/MainLayout";
 
-import ProductListPage from "./pages/ProductListPage.jsx";
-import ProductDetailsPage from "./pages/ProductDetailsPage.jsx";
-import LoginPage from "./pages/LoginPage.jsx";
-import NotFoundPage from "./pages/NotFoundPage.jsx";
-import Cart from "./pages/Cart.jsx";
-import Home from "./pages/Home.jsx";
-import AdminDashboard from "./pages/AdminDashboard.jsx";
+import ProductListPage from "./pages/ProductListPage";
+import ProductDetailsPage from "./pages/ProductDetailsPage";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import NotFoundPage from "./pages/NotFoundPage";
+
+import Cart from "./pages/Cart";
+import Home from "./pages/Home";
+import AdminDashboard from "./pages/AdminDashboard";
+
+import ProtectedRoute from "./components/ProtectedRoute";
+import AdminRoute from "./components/AdminRoute";
 
 export default function App() {
     return (
-        <ThemeProvider theme={theme}>
-            <CssBaseline />
+        <Routes>
+            {/* Public Authentication Pages */}
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
 
-            <Routes>
-                <Route path="/login" element={<LoginPage />} />
-
-                <Route element={<MainLayout />}>
+            <Route element={<MainLayout />}>
+                {/* Protected Pages */}
+                <Route element={<ProtectedRoute />}>
                     <Route path="/" element={<ProductListPage />} />
-
                     <Route path="/home" element={<Home />} />
-
-                    <Route path="/admin" element={<AdminDashboard />} />
-
-                    <Route path="/cart" element={<Cart />} />
-
-                    <Route path="/searchresult" element={<ProductListPage />} />
-
+                    <Route path="/products" element={<ProductListPage />} />
                     <Route
                         path="/products/:id"
                         element={<ProductDetailsPage />}
                     />
-
-                    <Route path="*" element={<NotFoundPage />} />
+                    <Route
+                        path="/searchresult"
+                        element={<ProductListPage />}
+                    />
+                    <Route path="/cart" element={<Cart />} />
                 </Route>
-            </Routes>
-        </ThemeProvider>
+
+                {/* Admin Only Pages */}
+                <Route element={<AdminRoute />}>
+                    <Route
+                        path="/admin"
+                        element={<AdminDashboard />}
+                    />
+                </Route>
+
+                {/* Not Found */}
+                <Route path="*" element={<NotFoundPage />} />
+            </Route>
+        </Routes>
     );
 }

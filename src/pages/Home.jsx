@@ -1,6 +1,8 @@
-import React, { useState } from "react";
+
+import React, { useEffect, useMemo, useState } from "react";
 
 import {
+    Alert,
     Box,
     Container,
     Card,
@@ -18,6 +20,7 @@ import {
     Popover,
     Badge,
     Divider,
+    CircularProgress,
 } from "@mui/material";
 
 import {
@@ -26,222 +29,44 @@ import {
     RestartAlt as ResetIcon,
 } from "@mui/icons-material";
 
-// PRODUCT DATA - 30 CAKES
-const products = [
-    {
-        id: 1,
-        name: "Debut Cake",
-        price: "₱ 1,100",
-        category: "Debut Cake",
-        image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500",
-    },
-    {
-        id: 2,
-        name: "Wedding Cake",
-        price: "₱ 2,300",
-        category: "Wedding Cake",
-        image: "https://images.unsplash.com/photo-1535141192574-5d4897c13136?w=500",
-    },
-    {
-        id: 3,
-        name: "Vanilla Cake",
-        price: "₱ 1,400",
-        category: "Vanilla Cake",
-        image: "https://images.unsplash.com/photo-1588195538326-c5b1e9f80a1b?w=500",
-    },
-    {
-        id: 4,
-        name: "Choco Cake",
-        price: "₱ 500",
-        category: "Choco Cake",
-        image: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=500",
-    },
-    {
-        id: 5,
-        name: "Fruity Cake",
-        price: "₱ 1,500",
-        category: "Fruity Cake",
-        image: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=500",
-    },
-    {
-        id: 6,
-        name: "Pearl Cake",
-        price: "₱ 1,400",
-        category: "Pearl Cake",
-        image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500",
-    },
-    {
-        id: 7,
-        name: "Chocolate Drip Cake",
-        price: "₱ 1,800",
-        category: "Choco Cake",
-        image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500",
-    },
-    {
-        id: 8,
-        name: "Strawberry Cake",
-        price: "₱ 1,600",
-        category: "Fruity Cake",
-        image: "https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=500",
-    },
-    {
-        id: 9,
-        name: "Classic Vanilla",
-        price: "₱ 1,200",
-        category: "Vanilla Cake",
-        image: "https://images.unsplash.com/photo-1464195244916-405fa0a82545?w=500",
-    },
-    {
-        id: 10,
-        name: "Rose Celebration Cake",
-        price: "₱ 2,000",
-        category: "Wedding Cake",
-        image: "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=500",
-    },
-    {
-        id: 11,
-        name: "Caramel Crunch Cake",
-        price: "₱ 1,750",
-        category: "Choco Cake",
-        image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500",
-    },
-    {
-        id: 12,
-        name: "Mango Mousse Cake",
-        price: "₱ 1,450",
-        category: "Fruity Cake",
-        image: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=500",
-    },
-    {
-        id: 13,
-        name: "Blueberry Cheesecake",
-        price: "₱ 1,850",
-        category: "Fruity Cake",
-        image: "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=500",
-    },
-    {
-        id: 14,
-        name: "Red Velvet Heart Cake",
-        price: "₱ 1,650",
-        category: "Debut Cake",
-        image: "https://images.unsplash.com/photo-1586788680434-30d324b2d46f?w=500",
-    },
-    {
-        id: 15,
-        name: "Matcha Cream Cake",
-        price: "₱ 1,550",
-        category: "Vanilla Cake",
-        image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500",
-    },
-    {
-        id: 16,
-        name: "Cookies and Cream Cake",
-        price: "₱ 1,700",
-        category: "Choco Cake",
-        image: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=500",
-    },
-    {
-        id: 17,
-        name: "Lemon Drizzle Cake",
-        price: "₱ 1,350",
-        category: "Fruity Cake",
-        image: "https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=500",
-    },
-    {
-        id: 18,
-        name: "Chocolate Fudge Cake",
-        price: "₱ 1,950",
-        category: "Choco Cake",
-        image: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=500",
-    },
-    {
-        id: 19,
-        name: "Ube Macapuno Cake",
-        price: "₱ 1,600",
-        category: "Pearl Cake",
-        image: "https://images.unsplash.com/photo-1464195244916-405fa0a82545?w=500",
-    },
-    {
-        id: 20,
-        name: "Birthday Sprinkle Cake",
-        price: "₱ 1,400",
-        category: "Debut Cake",
-        image: "https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=500",
-    },
-    {
-        id: 21,
-        name: "Mocha Coffee Cake",
-        price: "₱ 1,650",
-        category: "Vanilla Cake",
-        image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500",
-    },
-    {
-        id: 22,
-        name: "Peach Shortcake",
-        price: "₱ 1,500",
-        category: "Fruity Cake",
-        image: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=500",
-    },
-    {
-        id: 23,
-        name: "Black Forest Deluxe",
-        price: "₱ 1,850",
-        category: "Choco Cake",
-        image: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=500",
-    },
-    {
-        id: 24,
-        name: "Pink Blossom Cake",
-        price: "₱ 2,100",
-        category: "Wedding Cake",
-        image: "https://images.unsplash.com/photo-1535141192574-5d4897c13136?w=500",
-    },
-    {
-        id: 25,
-        name: "Classic Buttercream Cake",
-        price: "₱ 1,300",
-        category: "Vanilla Cake",
-        image: "https://images.unsplash.com/photo-1588195538326-c5b1e9f80a1b?w=500",
-    },
-    {
-        id: 26,
-        name: "Strawberry Shortcake",
-        price: "₱ 1,750",
-        category: "Fruity Cake",
-        image: "https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=500",
-    },
-    {
-        id: 27,
-        name: "Choco Hazelnut Cake",
-        price: "₱ 1,900",
-        category: "Choco Cake",
-        image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500",
-    },
-    {
-        id: 28,
-        name: "Vanilla Berry Cake",
-        price: "₱ 1,650",
-        category: "Vanilla Cake",
-        image: "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=500",
-    },
-    {
-        id: 29,
-        name: "Mini Celebration Cake",
-        price: "₱ 950",
-        category: "Debut Cake",
-        image: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=500",
-    },
-    {
-        id: 30,
-        name: "Royal Wedding Cake",
-        price: "₱ 2,800",
-        category: "Wedding Cake",
-        image: "https://images.unsplash.com/photo-1535141192574-5d4897c13136?w=500",
-    },
+import api from "../api/axios.js";
+
+// TEMPORARY PRODUCTS
+// These are displayed only if the API request fails.
+const fallbackProducts = [
+    { id: 1, name: "Debut Cake", price: 1100, category: "Debut Cake", image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500" },
+    { id: 2, name: "Wedding Cake", price: 2300, category: "Wedding Cake", image: "https://images.unsplash.com/photo-1535141192574-5d4897c13136?w=500" },
+    { id: 3, name: "Vanilla Cake", price: 1400, category: "Vanilla Cake", image: "https://images.unsplash.com/photo-1588195538326-c5b1e9f80a1b?w=500" },
+    { id: 4, name: "Choco Cake", price: 500, category: "Choco Cake", image: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=500" },
+    { id: 5, name: "Fruity Cake", price: 1500, category: "Fruity Cake", image: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=500" },
+    { id: 6, name: "Pearl Cake", price: 1400, category: "Pearl Cake", image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500" },
+    { id: 7, name: "Chocolate Drip Cake", price: 1800, category: "Choco Cake", image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500" },
+    { id: 8, name: "Strawberry Cake", price: 1600, category: "Fruity Cake", image: "https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=500" },
+    { id: 9, name: "Classic Vanilla", price: 1200, category: "Vanilla Cake", image: "https://images.unsplash.com/photo-1464195244916-405fa0a82545?w=500" },
+    { id: 10, name: "Rose Celebration Cake", price: 2000, category: "Wedding Cake", image: "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=500" },
+    { id: 11, name: "Caramel Crunch Cake", price: 1750, category: "Choco Cake", image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500" },
+    { id: 12, name: "Mango Mousse Cake", price: 1450, category: "Fruity Cake", image: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=500" },
+    { id: 13, name: "Blueberry Cheesecake", price: 1850, category: "Fruity Cake", image: "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=500" },
+    { id: 14, name: "Red Velvet Heart Cake", price: 1650, category: "Debut Cake", image: "https://images.unsplash.com/photo-1586788680434-30d324b2d46f?w=500" },
+    { id: 15, name: "Matcha Cream Cake", price: 1550, category: "Vanilla Cake", image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500" },
+    { id: 16, name: "Cookies and Cream Cake", price: 1700, category: "Choco Cake", image: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=500" },
+    { id: 17, name: "Lemon Drizzle Cake", price: 1350, category: "Fruity Cake", image: "https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=500" },
+    { id: 18, name: "Chocolate Fudge Cake", price: 1950, category: "Choco Cake", image: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=500" },
+    { id: 19, name: "Ube Macapuno Cake", price: 1600, category: "Pearl Cake", image: "https://images.unsplash.com/photo-1464195244916-405fa0a82545?w=500" },
+    { id: 20, name: "Birthday Sprinkle Cake", price: 1400, category: "Debut Cake", image: "https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=500" },
+    { id: 21, name: "Mocha Coffee Cake", price: 1650, category: "Vanilla Cake", image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500" },
+    { id: 22, name: "Peach Shortcake", price: 1500, category: "Fruity Cake", image: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=500" },
+    { id: 23, name: "Black Forest Deluxe", price: 1850, category: "Choco Cake", image: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=500" },
+    { id: 24, name: "Pink Blossom Cake", price: 2100, category: "Wedding Cake", image: "https://images.unsplash.com/photo-1535141192574-5d4897c13136?w=500" },
+    { id: 25, name: "Classic Buttercream Cake", price: 1300, category: "Vanilla Cake", image: "https://images.unsplash.com/photo-1588195538326-c5b1e9f80a1b?w=500" },
+    { id: 26, name: "Strawberry Shortcake", price: 1750, category: "Fruity Cake", image: "https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=500" },
+    { id: 27, name: "Choco Hazelnut Cake", price: 1900, category: "Choco Cake", image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500" },
+    { id: 28, name: "Vanilla Berry Cake", price: 1650, category: "Vanilla Cake", image: "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=500" },
+    { id: 29, name: "Mini Celebration Cake", price: 950, category: "Debut Cake", image: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=500" },
+    { id: 30, name: "Royal Wedding Cake", price: 2800, category: "Wedding Cake", image: "https://images.unsplash.com/photo-1535141192574-5d4897c13136?w=500" },
 ];
 
-// CAKE CATEGORIES
-const categories = [
+const defaultCategories = [
     "Wedding Cake",
     "Debut Cake",
     "Vanilla Cake",
@@ -250,11 +75,85 @@ const categories = [
     "Pearl Cake",
 ];
 
+// Convert Laravel product data into the format used by the homepage.
+function normalizeProduct(product) {
+    return {
+        id: product.product_id ?? product.id,
+        name: product.product_name ?? product.name ?? "",
+        description: product.product_description ?? product.description ?? "",
+        price: Number(product.product_price ?? product.price ?? 0),
+        category: product.category ?? "",
+        image:
+            product.product_image ||
+            product.image ||
+            "https://placehold.co/500x400?text=Sweet7",
+    };
+}
+
 export default function HomePage() {
+    const [products, setProducts] = useState(fallbackProducts);
+    const [loading, setLoading] = useState(true);
+    const [apiError, setApiError] = useState("");
+
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedCategories, setSelectedCategories] = useState([]);
     const [sortOrder, setSortOrder] = useState("default");
     const [filterAnchor, setFilterAnchor] = useState(null);
+
+    // LOAD PRODUCTS FROM LARAVEL
+    useEffect(() => {
+        let isMounted = true;
+
+        const loadProducts = async () => {
+            try {
+                const response = await api.get("/products");
+
+                const records = response.data?.data ?? response.data;
+
+                if (!Array.isArray(records)) {
+                    throw new Error("Invalid product response from API.");
+                }
+
+                const databaseProducts = records.map(normalizeProduct);
+
+                if (isMounted) {
+                    setProducts(databaseProducts);
+                    setApiError("");
+                }
+            } catch (error) {
+                console.error("Homepage product loading error:", error);
+
+                if (isMounted) {
+                    setProducts(fallbackProducts);
+                    setApiError(
+                        "Unable to connect to the database. Showing temporary products instead."
+                    );
+                }
+            } finally {
+                if (isMounted) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        loadProducts();
+
+        return () => {
+            isMounted = false;
+        };
+    }, []);
+
+    // CATEGORY LIST: DEFAULT + DATABASE CATEGORIES
+    const categories = useMemo(() => {
+        return [
+            ...new Set([
+                ...defaultCategories,
+                ...products
+                    .map((product) => product.category)
+                    .filter(Boolean),
+            ]),
+        ];
+    }, [products]);
 
     const filterOpen = Boolean(filterAnchor);
 
@@ -286,7 +185,7 @@ export default function HomePage() {
     };
 
     // SEARCH, FILTER, AND SORT PRODUCTS
-    const filteredProducts = products
+    const filteredProducts = [...products]
         .filter((product) =>
             product.name.toLowerCase().includes(searchTerm.toLowerCase())
         )
@@ -297,10 +196,10 @@ export default function HomePage() {
         )
         .sort((a, b) => {
             if (sortOrder === "popular") {
-                return b.id - a.id;
+                return Number(b.id) - Number(a.id);
             }
 
-            return a.id - b.id;
+            return Number(a.id) - Number(b.id);
         });
 
     return (
@@ -324,20 +223,20 @@ export default function HomePage() {
                         mb: 3,
                     }}
                 >
-                    {/* YOUTUBE-STYLE SORT CHIPS */}
+                    {/* SORT CHIPS */}
                     <Stack
-                        direction="row"
-                        spacing={1}
-                        alignItems="center"
-                        sx={{
-                            overflowX: "auto",
-                            whiteSpace: "nowrap",
-                            "&::-webkit-scrollbar": {
-                                display: "none",
-                            },
-                            scrollbarWidth: "none",
-                        }}
-                    >
+                    direction="row"
+                    spacing={1}
+                    sx={{
+                    alignItems: "center",
+                    overflowX: "auto",
+                    whiteSpace: "nowrap",
+                    "&::-webkit-scrollbar": {
+                    display: "none",
+                },
+                    scrollbarWidth: "none",
+                    }}
+                >
                         <Button
                             size="small"
                             onClick={() => setSortOrder("default")}
@@ -353,7 +252,6 @@ export default function HomePage() {
                                 bgcolor: "#FFFFFF",
                                 color: "#F8356C",
                                 transition: "all 0.2s ease",
-
                                 "&:hover": {
                                     bgcolor: "#F8356C",
                                     color: "#FFFFFF",
@@ -378,7 +276,6 @@ export default function HomePage() {
                                 bgcolor: "#FFFFFF",
                                 color: "#F8356C",
                                 transition: "all 0.2s ease",
-
                                 "&:hover": {
                                     bgcolor: "#F8356C",
                                     color: "#FFFFFF",
@@ -391,10 +288,12 @@ export default function HomePage() {
 
                     {/* SEARCH AND FILTER */}
                     <Stack
-                        direction="row"
-                        spacing={1}
-                        alignItems="center"
-                    >
+                    direction="row"
+                    spacing={1}
+                    sx={{
+                    alignItems: "center",
+                    }}
+                >
                         <TextField
                             size="small"
                             placeholder="Search product..."
@@ -402,33 +301,31 @@ export default function HomePage() {
                             onChange={(event) =>
                                 setSearchTerm(event.target.value)
                             }
-                            InputProps={{
-                                startAdornment: (
-                                    <InputAdornment position="start">
-                                        <SearchIcon
-                                            sx={{
-                                                color: "#F8356C",
-                                                fontSize: 21,
-                                            }}
-                                        />
-                                    </InputAdornment>
-                                ),
+                           slotProps={{
+                            input: {
+                            startAdornment: (
+                            <InputAdornment position="start">
+                            <SearchIcon
+                            sx={{
+                                color: "#F8356C",
+                                fontSize: 21,
+                            }}
+                        />
+                             </InputAdornment>
+                             ),
+                            },
                             }}
                             sx={{
                                 width: { xs: 210, sm: 250 },
-
                                 "& .MuiOutlinedInput-root": {
                                     borderRadius: "30px",
                                     bgcolor: "#FFFFFF",
-
                                     "& fieldset": {
                                         borderColor: "#F0C9D2",
                                     },
-
                                     "&:hover fieldset": {
                                         borderColor: "#F8356C",
                                     },
-
                                     "&.Mui-focused fieldset": {
                                         borderColor: "#F8356C",
                                     },
@@ -436,7 +333,6 @@ export default function HomePage() {
                             }}
                         />
 
-                        {/* FILTER BUTTON */}
                         <IconButton
                             onClick={handleFilterClick}
                             aria-label={
@@ -448,15 +344,10 @@ export default function HomePage() {
                             sx={{
                                 width: 44,
                                 height: 44,
-                                color: filterOpen
-                                    ? "#FFFFFF"
-                                    : "#F8356C",
-                                bgcolor: filterOpen
-                                    ? "#F8356C"
-                                    : "transparent",
+                                color: filterOpen ? "#FFFFFF" : "#F8356C",
+                                bgcolor: filterOpen ? "#F8356C" : "transparent",
                                 borderRadius: 2,
                                 transition: "all 0.2s ease",
-
                                 "&:hover": {
                                     bgcolor: "#F8356C",
                                     color: "#FFFFFF",
@@ -502,7 +393,6 @@ export default function HomePage() {
                         },
                     }}
                 >
-                    {/* FILTER HEADER */}
                     <Box
                         sx={{
                             p: 2,
@@ -521,9 +411,7 @@ export default function HomePage() {
 
                         <Typography
                             variant="caption"
-                            sx={{
-                                color: "#9B7770",
-                            }}
+                            sx={{ color: "#9B7770" }}
                         >
                             Find your perfect cake
                         </Typography>
@@ -531,7 +419,6 @@ export default function HomePage() {
 
                     <Divider />
 
-                    {/* CATEGORY OPTIONS */}
                     <Box sx={{ p: 2 }}>
                         <Box
                             sx={{
@@ -553,9 +440,7 @@ export default function HomePage() {
 
                             <Typography
                                 variant="caption"
-                                sx={{
-                                    color: "#9B7770",
-                                }}
+                                sx={{ color: "#9B7770" }}
                             >
                                 {selectedCategories.length} selected
                             </Typography>
@@ -574,7 +459,6 @@ export default function HomePage() {
                                             }
                                             sx={{
                                                 color: "#E8A0B1",
-
                                                 "&.Mui-checked": {
                                                     color: "#F8356C",
                                                 },
@@ -584,9 +468,7 @@ export default function HomePage() {
                                     label={
                                         <Typography
                                             variant="body2"
-                                            sx={{
-                                                color: "#563D35",
-                                            }}
+                                            sx={{ color: "#563D35" }}
                                         >
                                             {category}
                                         </Typography>
@@ -595,7 +477,6 @@ export default function HomePage() {
                                         mx: 0,
                                         px: 1,
                                         borderRadius: 2,
-
                                         "&:hover": {
                                             bgcolor: "#FFF3F1",
                                         },
@@ -607,7 +488,6 @@ export default function HomePage() {
 
                     <Divider />
 
-                    {/* FILTER ACTIONS */}
                     <Box
                         sx={{
                             p: 2,
@@ -625,7 +505,6 @@ export default function HomePage() {
                                 borderColor: "#F8356C",
                                 borderRadius: 2,
                                 textTransform: "none",
-
                                 "&:hover": {
                                     borderColor: "#D9275A",
                                     bgcolor: "#FFF3F1",
@@ -644,7 +523,6 @@ export default function HomePage() {
                                 color: "#FFFFFF",
                                 borderRadius: 2,
                                 textTransform: "none",
-
                                 "&:hover": {
                                     bgcolor: "#D9275A",
                                 },
@@ -654,6 +532,33 @@ export default function HomePage() {
                         </Button>
                     </Box>
                 </Popover>
+
+                {/* DATABASE STATUS */}
+                {loading && (
+                    <Box
+                        sx={{
+                            display: "flex",
+                            justifyContent: "center",
+                            alignItems: "center",
+                            gap: 1,
+                            py: 3,
+                        }}
+                    >
+                        <CircularProgress
+                            size={24}
+                            sx={{ color: "#F8356C" }}
+                        />
+                        <Typography sx={{ color: "#563D35" }}>
+                            Loading cakes...
+                        </Typography>
+                    </Box>
+                )}
+
+                {!loading && apiError && (
+                    <Alert severity="warning" sx={{ mb: 2 }}>
+                        {apiError}
+                    </Alert>
+                )}
 
                 {/* PRODUCT GRID */}
                 <Box
@@ -678,11 +583,9 @@ export default function HomePage() {
                                 borderRadius: 3,
                                 overflow: "hidden",
                                 transition: "all 0.25s ease",
-
                                 "&:hover": {
                                     border: "2px solid #F8356C",
-                                    boxShadow:
-                                        "0 8px 20px rgba(248, 53, 108, 0.16)",
+                                    boxShadow: "0 8px 20px rgba(248, 53, 108, 0.16)",
                                     transform: "translateY(-4px)",
                                 },
                             }}
@@ -691,6 +594,10 @@ export default function HomePage() {
                                 component="img"
                                 image={product.image}
                                 alt={product.name}
+                                onError={(event) => {
+                                    event.currentTarget.src =
+                                        "https://placehold.co/500x400?text=Image+Unavailable";
+                                }}
                                 sx={{
                                     width: "100%",
                                     height: 160,
@@ -701,7 +608,6 @@ export default function HomePage() {
                             <CardContent
                                 sx={{
                                     p: 1,
-
                                     "&:last-child": {
                                         pb: 1,
                                     },
@@ -719,11 +625,13 @@ export default function HomePage() {
 
                                 <Typography
                                     variant="body2"
-                                    sx={{
-                                        color: "#8B7770",
-                                    }}
+                                    sx={{ color: "#8B7770" }}
                                 >
-                                    {product.price}
+                                    ₱{" "}
+                                    {product.price.toLocaleString("en-PH", {
+                                        minimumFractionDigits: 0,
+                                        maximumFractionDigits: 2,
+                                    })}
                                 </Typography>
                             </CardContent>
                         </Card>
@@ -731,7 +639,7 @@ export default function HomePage() {
                 </Box>
 
                 {/* EMPTY SEARCH RESULT */}
-                {filteredProducts.length === 0 && (
+                {!loading && filteredProducts.length === 0 && (
                     <Paper
                         elevation={0}
                         sx={{
@@ -754,9 +662,7 @@ export default function HomePage() {
 
                         <Typography
                             variant="body2"
-                            sx={{
-                                color: "#9B7770",
-                            }}
+                            sx={{ color: "#9B7770" }}
                         >
                             Try another search or change your filters.
                         </Typography>
@@ -777,7 +683,7 @@ export default function HomePage() {
                     </Paper>
                 )}
 
-                {/* FOOTER - NO WHITE BOX */}
+                {/* FOOTER */}
                 <Box
                     sx={{
                         display: "flex",
@@ -809,7 +715,6 @@ export default function HomePage() {
                                 py: 0.25,
                                 borderRadius: 1,
                                 transition: "all 0.2s ease",
-
                                 "&:hover": {
                                     color: "#F8356C",
                                     textDecoration: "underline",

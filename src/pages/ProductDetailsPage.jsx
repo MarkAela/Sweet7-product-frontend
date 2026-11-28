@@ -9,7 +9,7 @@ import {
 } from "@mui/material";
 
 import { Link, useParams } from "react-router-dom";
-import api from "../api/axios.js";
+import { getProduct } from "../api/productApi.js";
 
 export default function ProductDetailsPage() {
     const { id } = useParams();
@@ -27,9 +27,9 @@ export default function ProductDetailsPage() {
             setProduct(null);
 
             try {
-                const response = await api.get(`/products/${id}`);
+                const response = await getProduct(id);
 
-                const data = response.data?.data ?? response.data;
+                const data = response.data ?? response;
 
                 if (active) {
                     setProduct({
@@ -46,7 +46,11 @@ export default function ProductDetailsPage() {
                 console.error("Unable to load product:", err);
 
                 if (active) {
-                    setError("Unable to find this product.");
+                setError(
+                err.response?.status === 403
+                ? "You are not allowed to view this product."
+                : "Unable to find this product."
+                );
                 }
             } finally {
                 if (active) {
