@@ -30,6 +30,7 @@ import {
     History as HistoryIcon,
     Logout as LogoutIcon,
     AdminPanelSettings as AdminPanelIcon,
+    PeopleAlt as RegisteredCustomersIcon,
 } from "@mui/icons-material";
 
 import {
@@ -52,6 +53,8 @@ export default function Header() {
     const navigate = useNavigate();
 
     const { user, logout } = useAuth();
+
+    const isAdminPanel = user?.role === "admin";
 
     const [settingsAnchor, setSettingsAnchor] = useState(null);
 
@@ -242,72 +245,78 @@ export default function Header() {
                         }}
                     >
                         {/* NORMAL NAVIGATION ICONS */}
-                        {navigationItems
-                            .filter((item) => {
-                                if (location.pathname.startsWith("/products/")) {
-                                    return item.label !== "Home" && Boolean(user);
-                                }
+    {navigationItems
+    .filter((item) => {
+        if (!user) return false;
 
-                                return Boolean(user);
-                            })
-                            .map((item) => {
-                                const Icon = item.icon;
+        // Hide Cart only in the Admin Panel
+        if (isAdminPanel && item.label === "Cart") {
+            return false;
+        }
 
-                                const active =
-                                    location.pathname === item.path;
+        if (location.pathname.startsWith("/products/")) {
+            return item.label !== "Home";
+        }
 
-                                return (
-                                    <Tooltip
-                                        title={item.label}
-                                        key={item.label}
-                                    >
-                                        <IconButton
-                                            component={RouterLink}
-                                            to={item.path}
-                                            aria-label={item.label}
-                                            sx={{
-                                                width: {
-                                                    xs: 38,
-                                                    sm: 42,
-                                                    md: 44,
-                                                },
-                                                height: {
-                                                    xs: 38,
-                                                    sm: 42,
-                                                    md: 44,
-                                                },
-                                                color: active
-                                                    ? "#FFFFFF"
-                                                    : "#F8356C",
-                                                backgroundColor: active
-                                                    ? "#F8356C"
-                                                    : "transparent",
-                                                borderRadius: "12px",
-                                                flexShrink: 0,
-                                                transition: "all 0.25s ease",
+        return true;
+    })
+    .map((item) => {
+        const isRegisteredCustomers =
+            isAdminPanel && item.label === "Location";
 
-                                                "&:hover": {
-                                                    backgroundColor: "#F8356C",
-                                                    color: "#FFFFFF",
-                                                    transform: "translateY(-2px)",
-                                                },
-                                            }}
-                                        >
-                                            <Icon
-                                                sx={{
-                                                    fontSize: {
-                                                        xs: 22,
-                                                        sm: 25,
-                                                        md: 27,
-                                                    },
-                                                }}
-                                            />
-                                        </IconButton>
-                                    </Tooltip>
-                                );
-                            })}
+        const Icon = isRegisteredCustomers
+            ? RegisteredCustomersIcon
+            : item.icon;
 
-                        {/* ADMIN PANEL - ADMINISTRATORS ONLY */}
+        const label = isRegisteredCustomers
+            ? "Registered Customers"
+            : item.label;
+
+        const destination = isRegisteredCustomers
+            ? "/admin#customers-section"
+            : item.path;
+
+        const active = isRegisteredCustomers
+            ? location.hash === "#customers-section"
+            : location.pathname === item.path;
+
+        return (
+            <Tooltip title={label} key={item.label}>
+                <IconButton
+                    component={RouterLink}
+                    to={destination}
+                    aria-label={label}
+                    sx={{
+                        width: { xs: 38, sm: 42, md: 44 },
+                        height: { xs: 38, sm: 42, md: 44 },
+                        color: active ? "#FFFFFF" : "#F8356C",
+                        backgroundColor: active
+                            ? "#F8356C"
+                            : "transparent",
+                        borderRadius: "12px",
+                        flexShrink: 0,
+                        transition: "all 0.25s ease",
+                        "&:hover": {
+                            backgroundColor: "#F8356C",
+                            color: "#FFFFFF",
+                            transform: "translateY(-2px)",
+                        },
+                    }}
+                >
+                    <Icon
+                        sx={{
+                            fontSize: {
+                                xs: 22,
+                                sm: 25,
+                                md: 27,
+                            },
+                        }}
+                    />
+                </IconButton>
+            </Tooltip>
+        );
+    })}
+                       {/* ADMIN PANEL - ADMINISTRATORS ONLY */}
                         {user?.role === "admin" && (
                             <Tooltip title="Admin Panel">
                                 <IconButton

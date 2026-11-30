@@ -29,7 +29,9 @@ import {
     RestartAlt as ResetIcon,
 } from "@mui/icons-material";
 
+import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import api from "../api/axios.js";
+import { useCart } from "../context/CartContext";
 
 // TEMPORARY PRODUCTS
 // These are displayed only if the API request fails.
@@ -91,6 +93,9 @@ function normalizeProduct(product) {
 }
 
 export default function HomePage() {
+    // SHARED CART
+    const { addToCart } = useCart();
+
     const [products, setProducts] = useState(fallbackProducts);
     const [loading, setLoading] = useState(true);
     const [apiError, setApiError] = useState("");
@@ -225,18 +230,18 @@ export default function HomePage() {
                 >
                     {/* SORT CHIPS */}
                     <Stack
-                    direction="row"
-                    spacing={1}
-                    sx={{
-                    alignItems: "center",
-                    overflowX: "auto",
-                    whiteSpace: "nowrap",
-                    "&::-webkit-scrollbar": {
-                    display: "none",
-                },
-                    scrollbarWidth: "none",
-                    }}
-                >
+                        direction="row"
+                        spacing={1}
+                        sx={{
+                            alignItems: "center",
+                            overflowX: "auto",
+                            whiteSpace: "nowrap",
+                            "&::-webkit-scrollbar": {
+                                display: "none",
+                            },
+                            scrollbarWidth: "none",
+                        }}
+                    >
                         <Button
                             size="small"
                             onClick={() => setSortOrder("default")}
@@ -288,12 +293,12 @@ export default function HomePage() {
 
                     {/* SEARCH AND FILTER */}
                     <Stack
-                    direction="row"
-                    spacing={1}
-                    sx={{
-                    alignItems: "center",
-                    }}
-                >
+                        direction="row"
+                        spacing={1}
+                        sx={{
+                            alignItems: "center",
+                        }}
+                    >
                         <TextField
                             size="small"
                             placeholder="Search product..."
@@ -301,19 +306,19 @@ export default function HomePage() {
                             onChange={(event) =>
                                 setSearchTerm(event.target.value)
                             }
-                           slotProps={{
-                            input: {
-                            startAdornment: (
-                            <InputAdornment position="start">
-                            <SearchIcon
-                            sx={{
-                                color: "#F8356C",
-                                fontSize: 21,
-                            }}
-                        />
-                             </InputAdornment>
-                             ),
-                            },
+                            slotProps={{
+                                input: {
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <SearchIcon
+                                                sx={{
+                                                    color: "#F8356C",
+                                                    fontSize: 21,
+                                                }}
+                                            />
+                                        </InputAdornment>
+                                    ),
+                                },
                             }}
                             sx={{
                                 width: { xs: 210, sm: 250 },
@@ -633,6 +638,28 @@ export default function HomePage() {
                                         maximumFractionDigits: 2,
                                     })}
                                 </Typography>
+
+                                {/* ADD TO CART BUTTON */}
+                                <Button
+                                    fullWidth
+                                    variant="contained"
+                                    size="small"
+                                    startIcon={<ShoppingCartOutlinedIcon />}
+                                    onClick={() => addToCart(product)}
+                                    sx={{
+                                        mt: 1,
+                                        bgcolor: "#F8356C",
+                                        color: "#FFFFFF",
+                                        borderRadius: 2,
+                                        textTransform: "none",
+                                        fontWeight: 600,
+                                        "&:hover": {
+                                            bgcolor: "#D9275A",
+                                        },
+                                    }}
+                                >
+                                    Add to Cart
+                                </Button>
                             </CardContent>
                         </Card>
                     ))}

@@ -1,7 +1,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
-
 import {
     Alert,
     Box,
@@ -26,7 +25,6 @@ import { useNavigate, Link } from "react-router-dom";
 import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
-import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
@@ -41,9 +39,9 @@ import {
     updateProduct,
     deleteProduct,
 } from "../api/productApi.js";
+
 import ProductFormDialog from "../components/ProductFormDialog.jsx";
 import DeleteProductDialog from "../components/DeleteProductDialog.jsx";
-
 
 function normalizeProduct(product) {
     return {
@@ -69,13 +67,11 @@ function toApiProduct(values) {
     };
 }
 
-    export default function ProductListPage() {
+export default function ProductListPage() {
     const navigate = useNavigate();
-
-    // Get the currently signed-in user
     const { user, isAuthenticated } = useAuth();
 
-    // Only authenticated admin accounts can manage products
+    // ADMIN ACCESS
     const isAdmin =
         isAuthenticated &&
         user?.role?.toLowerCase() === "admin";
@@ -103,7 +99,6 @@ function toApiProduct(values) {
         severity: "success",
     });
 
-    // NOTIFICATION
     const showMessage = (message, severity = "success") => {
         setSnackbar({ open: true, message, severity });
     };
@@ -119,7 +114,9 @@ function toApiProduct(values) {
 
             const normalized = records
                 .map(normalizeProduct)
-                .filter((product) => Number(product.seller_id) === 2);
+                .filter(
+                    (product) => Number(product.seller_id) === 2
+                );
 
             setProducts(normalized);
         } catch (error) {
@@ -137,87 +134,85 @@ function toApiProduct(values) {
     }, [loadProducts]);
 
     // ADD PRODUCT
-const handleAdd = () => {
-    if (!isAdmin) {
-        showMessage("Admin access is required.", "error");
-        return;
-    }
+    const handleAdd = () => {
+        if (!isAdmin) {
+            showMessage("Admin access is required.", "error");
+            return;
+        }
 
-    setSelectedProduct(null);
-    setOpenForm(true);
-};
+        setSelectedProduct(null);
+        setOpenForm(true);
+    };
 
-// EDIT PRODUCT
-const handleEdit = (product) => {
-    if (!isAdmin) {
-        showMessage("Admin access is required.", "error");
-        return;
-    }
+    // EDIT PRODUCT
+    const handleEdit = (product) => {
+        if (!isAdmin) {
+            showMessage("Admin access is required.", "error");
+            return;
+        }
 
-    setSelectedProduct(product);
-    setOpenForm(true);
-};
+        setSelectedProduct(product);
+        setOpenForm(true);
+    };
 
     // SAVE PRODUCT
     const handleSave = async (values) => {
-    if (!isAdmin) {
-        showMessage("Admin access is required.", "error");
-        return;
-    }
-
-    try {
-        const payload = toApiProduct(values);
-
-        if (selectedProduct) {
-            await updateProduct(selectedProduct.id, payload);
-            showMessage("Product updated successfully!");
-        } else {
-            await createProduct(payload);
-            showMessage("Product added successfully!");
+        if (!isAdmin) {
+            showMessage("Admin access is required.", "error");
+            return;
         }
 
-        setOpenForm(false);
-        setSelectedProduct(null);
+        try {
+            const payload = toApiProduct(values);
 
-        await loadProducts();
+            if (selectedProduct) {
+                await updateProduct(selectedProduct.id, payload);
+                showMessage("Product updated successfully!");
+            } else {
+                await createProduct(payload);
+                showMessage("Product added successfully!");
+            }
 
-    } catch (error) {
-        console.error("Product saving error:", error);
+            setOpenForm(false);
+            setSelectedProduct(null);
 
-        if (error.response?.status === 403) {
-            showMessage(
-                "Only administrators can save products.",
-                "error"
-            );
-        } else if (error.response?.status === 422) {
-            showMessage(
-                "Please check the submitted fields.",
-                "error"
-            );
-        } else {
-            showMessage(
-                "Unable to save the product.",
-                "error"
-            );
+            await loadProducts();
+        } catch (error) {
+            console.error("Product saving error:", error);
+
+            if (error.response?.status === 403) {
+                showMessage(
+                    "Only administrators can save products.",
+                    "error"
+                );
+            } else if (error.response?.status === 422) {
+                showMessage(
+                    "Please check the submitted fields.",
+                    "error"
+                );
+            } else {
+                showMessage("Unable to save the product.", "error");
+            }
         }
-    }
-};
+    };
+
     // DELETE PRODUCT
     const handleDeleteClick = (product) => {
-    if (!isAdmin) {
-        showMessage("Admin access is required.", "error");
-        return;
-    }
+        if (!isAdmin) {
+            showMessage("Admin access is required.", "error");
+            return;
+        }
 
-    setProductToDelete(product);
-    setOpenDelete(true);
+        setProductToDelete(product);
+        setOpenDelete(true);
     };
 
     const handleDeleteConfirm = async () => {
         if (!isAdmin) {
-            showMessage ("Admin access is required.", "error");
+            showMessage("Admin access is required.", "error");
             return;
         }
+
         if (!productToDelete) return;
 
         try {
@@ -313,66 +308,6 @@ const handleEdit = (product) => {
                     py: 2,
                 }}
             >
-                {/* HEADER */}
-                <Box
-                    sx={{
-                        backgroundColor: "#FFFFFF",
-                        border: "1px solid #B9A6A0",
-                        height: 45,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        px: 1.5,
-                        mb: 1,
-                    }}
-                >
-                    {/* SWEET7 LOGO */}
-                    <Stack direction="row" spacing={1.5} alignItems="center">
-                        <Box
-                            sx={{
-                                width: 32,
-                                height: 32,
-                                borderRadius: "50%",
-                                backgroundColor: "#D0E2D0",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                fontSize: "1.1rem",
-                            }}
-                        >
-                            🍰
-                        </Box>
-
-                        <Typography
-                            sx={{
-                                color: "#D99583",
-                                fontFamily: '"Playfair Display", serif',
-                                fontStyle: "italic",
-                                fontWeight: 700,
-                                fontSize: "0.85rem",
-                                lineHeight: 1,
-                            }}
-                        >
-                            SWEET
-                            <br />
-                            7
-                        </Typography>
-                    </Stack>
-
-                    {/* HEADER ACTIONS */}
-                    <Stack direction="row" spacing={0.5}>
-                        {isAdmin && (
-                        <IconButton
-                            size="small"
-                            onClick={() => navigate("/admin")}
-                            title="Admin Settings"
-                        >
-                            <SettingsOutlinedIcon sx={{ color: "#222222" }} />
-                            </IconButton>
-                        )}
-                    </Stack>
-                </Box>
-
                 {/* SEARCH BAR AND FILTER */}
                 <Box
                     sx={{
@@ -395,21 +330,23 @@ const handleEdit = (product) => {
                         }}
                         onFocus={() => setShowSuggestions(true)}
                         onKeyDown={(event) => {
-                            if (event.key === "Enter") {
-                                setShowSuggestions(false);
-                            }
-                            if (event.key === "Escape") {
+                            if (
+                                event.key === "Enter" ||
+                                event.key === "Escape"
+                            ) {
                                 setShowSuggestions(false);
                             }
                         }}
-                        InputProps={{
-                            endAdornment: (
-                                <InputAdornment position="end">
-                                    <SearchOutlinedIcon
-                                        sx={{ color: "#222222" }}
-                                    />
-                                </InputAdornment>
-                            ),
+                        slotProps={{
+                            input: {
+                                endAdornment: (
+                                    <InputAdornment position="end">
+                                        <SearchOutlinedIcon
+                                            sx={{ color: "#222222" }}
+                                        />
+                                    </InputAdornment>
+                                ),
+                            },
                         }}
                         sx={{
                             width: { xs: "75%", sm: 260 },
@@ -478,7 +415,10 @@ const handleEdit = (product) => {
                     <Box
                         sx={{
                             display: "flex",
-                            flexDirection: { xs: "column", sm: "row" },
+                            flexDirection: {
+                                xs: "column",
+                                sm: "row",
+                            },
                             gap: 1.5,
                             mb: 2,
                             justifyContent: "flex-end",
@@ -530,23 +470,30 @@ const handleEdit = (product) => {
                     </Box>
                 </Collapse>
 
-               {/* ADD PRODUCT - ADMIN ONLY */}
+                {/* ADD PRODUCT - ADMIN ONLY */}
                 {isAdmin && (
-                <Box sx={{ display: "flex", justifyContent: "flex-end", mb: 1 }}>
-                    <Button
-                    size="small"
-                    startIcon={<AddOutlinedIcon />}
-                    onClick={handleAdd}
-                    sx={{
-                        color: "#563D35",
-                        textTransform: "none",
-                        fontSize: "0.75rem",
-                    }}
+                    <Box
+                        sx={{
+                            display: "flex",
+                            justifyContent: "flex-end",
+                            mb: 1,
+                        }}
                     >
-                        Add Product
-                    </Button>
+                        <Button
+                            size="small"
+                            startIcon={<AddOutlinedIcon />}
+                            onClick={handleAdd}
+                            sx={{
+                                color: "#563D35",
+                                textTransform: "none",
+                                fontSize: "0.75rem",
+                            }}
+                        >
+                            Add Product
+                        </Button>
                     </Box>
                 )}
+
                 {/* PRODUCTS */}
                 <Box
                     sx={{
@@ -677,53 +624,58 @@ const handleEdit = (product) => {
 
                                         {/* PRODUCT ACTIONS */}
                                         <CardActions
-                                        sx={{
-                                        p: 0,
-                                        gap: 0.5,
-                                        justifyContent: "center",
-                                    }}
-                                    >
-                                        {/* Available to authenticated users */}
-                                        <Button
-                                        component={Link}
-                                        to={`/products/${product.id}`}
-                                        size="small"
-                                        sx={{
-                                         color: "#563D35",
-                                         fontSize: "0.7rem",
-                                         textTransform: "none",
-                                         minWidth: 0,
-                                    }}
-                                    >
-                                        Details
-                                    </Button>
+                                            sx={{
+                                                p: 0,
+                                                gap: 0.5,
+                                                justifyContent: "center",
+                                            }}
+                                        >
+                                            <Button
+                                                component={Link}
+                                                to={`/products/${product.id}`}
+                                                size="small"
+                                                sx={{
+                                                    color: "#563D35",
+                                                    fontSize: "0.7rem",
+                                                    textTransform: "none",
+                                                    minWidth: 0,
+                                                }}
+                                            >
+                                                Details
+                                            </Button>
 
-                                     {/* EDIT AND DELETE - ADMIN ONLY */}
-                                    {isAdmin && (
-                                    <>
-                                    <IconButton
-                                    size="small"
-                                    onClick={() => handleEdit(product)}
-                                    title="Edit product"
-                                >
-                                    <EditOutlinedIcon sx={{ fontSize: 17 }} />
-                                     </IconButton>
+                                            {/* EDIT AND DELETE - ADMIN ONLY */}
+                                            {isAdmin && (
+                                                <>
+                                                    <IconButton
+                                                        size="small"
+                                                        onClick={() =>
+                                                            handleEdit(product)
+                                                        }
+                                                        title="Edit product"
+                                                    >
+                                                        <EditOutlinedIcon
+                                                            sx={{ fontSize: 17 }}
+                                                        />
+                                                    </IconButton>
 
-                                    <IconButton
-                                    size="small"
-                                    onClick={() => handleDeleteClick(product)}
-                                    title="Delete product"
-                                 >
-                                    <DeleteIcon
-                                    sx={{
-                                    fontSize: 17,
-                                    color: "#B33A3A",
-                                }}
-                                />
-                                    </IconButton>
-                                 </>
-                                )}
-                                    </CardActions>
+                                                    <IconButton
+                                                        size="small"
+                                                        onClick={() =>
+                                                            handleDeleteClick(product)
+                                                        }
+                                                        title="Delete product"
+                                                    >
+                                                        <DeleteIcon
+                                                            sx={{
+                                                                fontSize: 17,
+                                                                color: "#B33A3A",
+                                                            }}
+                                                        />
+                                                    </IconButton>
+                                                </>
+                                            )}
+                                        </CardActions>
                                     </Card>
                                 ))}
                             </Box>

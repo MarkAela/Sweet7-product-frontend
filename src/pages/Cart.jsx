@@ -1,6 +1,6 @@
 
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useCart } from "../context/CartContext";
 
 import {
     Box,
@@ -22,69 +22,21 @@ import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 
-// Sample cart items
-const initialCart = [
-    {
-        id: 1,
-        name: "Chocolate Cake",
-        price: 850,
-        quantity: 1,
-        image: "https://placehold.co/300x250?text=Chocolate+Cake",
-    },
-    {
-        id: 2,
-        name: "Wedding Cake",
-        price: 1500,
-        quantity: 1,
-        image: "https://placehold.co/300x250?text=Wedding+Cake",
-    },
-];
-
 export default function Cart() {
-    const [cartItems, setCartItems] = useState(initialCart);
     const navigate = useNavigate();
 
-    // Increase quantity
-    const increaseQuantity = (id) => {
-        setCartItems((items) =>
-            items.map((item) =>
-                item.id === id
-                    ? { ...item, quantity: item.quantity + 1 }
-                    : item
-            )
-        );
-    };
-
-    // Decrease quantity
-    const decreaseQuantity = (id) => {
-        setCartItems((items) =>
-            items.map((item) =>
-                item.id === id
-                    ? {
-                          ...item,
-                          quantity: Math.max(1, item.quantity - 1),
-                      }
-                    : item
-            )
-        );
-    };
-
-    // Remove item from cart
-    const removeItem = (id) => {
-        setCartItems((items) =>
-            items.filter((item) => item.id !== id)
-        );
-    };
-
-    // Calculate subtotal
-    const subtotal = cartItems.reduce(
-        (total, item) => total + item.price * item.quantity,
-        0
-    );
+    // GET SHARED CART DATA AND FUNCTIONS
+    const {
+        cartItems,
+        increaseQuantity,
+        decreaseQuantity,
+        removeItem,
+        subtotal,
+    } = useCart();
 
     // Currency formatter
     const formatPrice = (price) =>
-        price.toLocaleString("en-PH", {
+        Number(price).toLocaleString("en-PH", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
         });
@@ -179,13 +131,21 @@ export default function Cart() {
                                 >
                                     <CardMedia
                                         component="img"
-                                        image={item.image}
+                                        image={
+                                            item.image ||
+                                            "https://placehold.co/300x250?text=Sweet7"
+                                        }
                                         alt={item.name}
+                                        onError={(event) => {
+                                            event.currentTarget.src =
+                                                "https://placehold.co/300x250?text=Image+Unavailable";
+                                        }}
                                         sx={{
                                             width: {
                                                 xs: 100,
                                                 sm: 160,
                                             },
+                                            minHeight: 140,
                                             objectFit: "cover",
                                         }}
                                     />
@@ -194,12 +154,26 @@ export default function Cart() {
                                         <Typography
                                             variant="h6"
                                             fontWeight="bold"
+                                            color="#563D35"
                                         >
                                             {item.name}
                                         </Typography>
 
                                         <Typography color="secondary">
                                             ₱{formatPrice(item.price)}
+                                        </Typography>
+
+                                        <Typography
+                                            variant="body2"
+                                            fontWeight="bold"
+                                            color="#6B3E3E"
+                                            mt={1}
+                                        >
+                                            Item Total: ₱
+                                            {formatPrice(
+                                                Number(item.price) *
+                                                item.quantity
+                                            )}
                                         </Typography>
 
                                         {/* Quantity Controls */}
@@ -215,11 +189,14 @@ export default function Cart() {
                                                 onClick={() =>
                                                     decreaseQuantity(item.id)
                                                 }
+                                                sx={{
+                                                    border: "1px solid #E8C5CC",
+                                                }}
                                             >
                                                 <RemoveIcon />
                                             </IconButton>
 
-                                            <Typography>
+                                            <Typography fontWeight="bold">
                                                 {item.quantity}
                                             </Typography>
 
@@ -229,6 +206,9 @@ export default function Cart() {
                                                 onClick={() =>
                                                     increaseQuantity(item.id)
                                                 }
+                                                sx={{
+                                                    border: "1px solid #E8C5CC",
+                                                }}
                                             >
                                                 <AddIcon />
                                             </IconButton>
@@ -265,6 +245,7 @@ export default function Cart() {
                             <Typography
                                 variant="h6"
                                 fontWeight="bold"
+                                color="#563D35"
                             >
                                 Order Summary
                             </Typography>
